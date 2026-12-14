@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الراصد المؤسساتي الهجين — خلية الرصد والمواكبة الإعلامية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #163A4A;
+      --teal: #1B6B82;
+      --gold: #A8823C;
+      --surface: #F2F8FA;
+      --gold-surface: #FAF6EE;
+      --border: #CFE0EA;
+      --text: #1A202C;
+      --muted: #4A5568;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: #F5F7F9; color: var(--text);
+      font-family: 'Noto Naskh Arabic', serif; font-size: 15px; line-height: 1.7;
+    }
+    header {
+      background: var(--primary); color: #fff; padding: 18px 28px;
+      border-bottom: 4px solid var(--gold);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 {
+      margin: 0; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 20px;
+    }
+    header p { margin: 2px 0 0; font-size: 13px; color: #D7E7EE; }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 18px 48px; }
+    .card {
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 20px 22px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(22,58,74,0.05);
+    }
+    .card h2 {
+      margin: 0 0 14px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 17px;
+      color: var(--primary); border-right: 4px solid var(--teal); padding-right: 10px;
+    }
+    .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .mode-btn {
+      border: 2px solid var(--border); background: #fff; border-radius: 8px; padding: 14px;
+      cursor: pointer; text-align: right; transition: all .15s;
+    }
+    .mode-btn.active { border-color: var(--teal); background: var(--surface); }
+    .mode-btn strong { display: block; font-family: 'Noto Kufi Arabic', sans-serif; color: var(--primary); font-size: 14px; }
+    .mode-btn span { font-size: 12.5px; color: var(--muted); }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    label { display: block; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 12.5px; color: var(--primary); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px;
+      font-family: inherit; font-size: 14px; background: #fff;
+    }
+    textarea.code {
+      font-family: monospace; direction: ltr; text-align: left; font-size: 12.5px; min-height: 220px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button.primary {
+      background: var(--primary); color: #fff; border: none; padding: 10px 20px;
+      border-radius: 7px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 13.5px; cursor: pointer;
+    }
+    button.teal {
+      background: var(--teal); color: #fff; border: none; padding: 10px 20px;
+      border-radius: 7px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 13.5px; cursor: pointer;
+    }
+    button.gold {
+      background: var(--gold); color: #fff; border: none; padding: 10px 20px;
+      border-radius: 7px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 13.5px; cursor: pointer;
+    }
+    button.secondary {
+      background: #EDF2F7; color: var(--primary); border: 1px solid var(--border); padding: 10px 16px;
+      border-radius: 7px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 13px; cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status {
+      margin-top: 12px; padding: 10px 14px; border-radius: 6px; font-size: 13.5px;
+      background: var(--surface); border-right: 4px solid var(--teal); display: none;
+    }
+    .status.error { background: #FFF5F5; border-right-color: #C53030; color: #9B2C2C; }
+    .file-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 12px; }
+    .file-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--gold-surface);
+    }
+    .file-item a {
+      background: var(--primary); color: #fff; text-decoration: none; padding: 6px 12px;
+      border-radius: 5px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 12px;
+    }
+    .hidden { display: none; }
+    .pill {
+      display: inline-block; background: rgba(255,255,255,0.14); padding: 4px 12px;
+      border-radius: 20px; font-family: 'Noto Kufi Arabic', sans-serif; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>الراصد المؤسساتي الهجين — خلية الرصد والمواكبة الإعلامية</h1>
+      <p>المجلس الأعلى للسلطة القضائية • شعبة التواصل • إخراج مزدوج متطابق (PDF + Word)</p>
+    </div>
+    <div class="pill" id="healthBadge">جاري فحص الخادم...</div>
+  </header>
+
+  <div class="container">
+    <!-- 1. وضع التشغيل الهجين -->
+    <div class="card">
+      <h2>1. اختيار وضع التشغيل (الهجين)</h2>
+      <div class="mode-grid">
+        <div class="mode-btn active" data-mode="gemini" onclick="setMode('gemini')">
+          <strong>وضع Gemini API (سحابي)</strong>
+          <span>أعلى دقة في الدارجة المغربية والتفريغات الطويلة مع مخرجات JSON مهيكلة تلقائياً.</span>
+        </div>
+        <div class="mode-btn" data-mode="ollama" onclick="setMode('ollama')">
+          <strong>وضع محلي 100% (Ollama)</strong>
+          <span>تشغيل خاص على جهازك أو خادمك المحلي دون إرسال أي معطيات خارجية.</span>
+        </div>
+        <div class="mode-btn" data-mode="manual" onclick="setMode('manual')">
+          <strong>وضع يدوي بدون API (نسخ ولصق)</strong>
+          <span>تجهيز البرومبتات المعبأة بالمعطيات لنسخها لأي ذكاء اصطناعي ثم لصق JSON للتصدير.</span>
+        </div>
+      </div>
+
+      <div id="cfg-gemini" class="row">
+        <div>
+          <label>مفتاح Gemini API (أو اتركه فارغاً إذا كان معرفاً في .env)</label>
+          <input id="geminiKey" type="password" placeholder="AIza..." />
+        </div>
+        <div>
+          <label>نموذج Gemini</label>
+          <select id="geminiModel">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (سريع ودقيق)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (تحليل معمّق)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="cfg-ollama" class="row hidden">
+        <div>
+          <label>رابط خادم Ollama المحلي</label>
+          <input id="ollamaUrl" value="http://localhost:11434" />
+        </div>
+        <div>
+          <label>اسم النموذج المحلي</label>
+          <input id="ollamaModel" value="qwen2.5:14b" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>تاريخ النشرة على الغلاف (الصيغة الرسمية)</label>
+          <input id="dateBadge" value="بتاريخ 14 دجنبر 2026" />
+        </div>
+        <div>
+          <label>رمز تاريخ الملفات (YYYY-MM-DD)</label>
+          <input id="dateSlug" value="2026-12-14" />
+        </div>
+        <div>
+          <label>النافذة الزمنية للاستقطاب</label>
+          <select id="fetchHours">
+            <option value="24">آخر 24 ساعة (اليومي)</option>
+            <option value="48">آخر 48 ساعة</option>
+            <option value="168">آخر 7 أيام</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. الاستقطاب الآلي -->
+    <div class="card">
+      <h2>2. استقطاب الصحافة وقنوات يوتيوب السبع</h2>
+      <label>روابط مقالات إضافية مخصصة (اختياري — رابط في كل سطر للنشرات الخاصة)</label>
+      <textarea id="customUrls" rows="2" placeholder="https://www.hespress.com/..."></textarea>
+      <div class="actions">
+        <button class="primary" onclick="runFetch()">استقطاب آلي للمقالات وحلقات يوتيوب</button>
+        <button class="secondary" onclick="loadDemo()">تحميل بيانات تجريبية جاهزة لاختبار التصدير فوراً</button>
+      </div>
+      <div id="fetchStatus" class="status"></div>
+    </div>
+
+    <!-- 3. التحليل والمراجعة -->
+    <div class="card">
+      <h2>3. التحليل الهجين والمراجعة قبل التصدير</h2>
+      <div class="actions">
+        <button class="teal" onclick="runAnalyze()">تشغيل التحليل وفق الوضع المختار</button>
+      </div>
+      <div id="analyzeStatus" class="status"></div>
+
+      <div id="manualPromptsBox" class="hidden" style="margin-top:14px;">
+        <label>البرومبت الجاهز للوثيقة الأولى (انسخه والصق نتيجة JSON في الصندوق أدناه)</label>
+        <textarea id="promptDoc1" rows="5"></textarea>
+        <label style="margin-top:10px;">البرومبت الجاهز للوثيقة الثانية — يوتيوب</label>
+        <textarea id="promptDoc2" rows="5"></textarea>
+      </div>
+
+      <div class="row" style="margin-top:14px;">
+        <div>
+          <label>بيانات الوثيقة الأولى — النشرة الدورية (JSON قابل للتعديل قبل التصدير)</label>
+          <textarea id="jsonDoc1" class="code">[]</textarea>
+        </div>
+        <div>
+          <label>بيانات الوثيقة الثانية — مواكبة يوتيوب (JSON قابل للتعديل قبل التصدير)</label>
+          <textarea id="jsonDoc2" class="code">[]</textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. التوليد والأرشيف -->
+    <div class="card">
+      <h2>4. توليد الوثائق الأربعة (PDF + Word) والأرشيف</h2>
+      <div class="actions">
+        <button class="gold" onclick="runGenerate()">توليد ملفي PDF وWord بالتصميم المؤسساتي</button>
+        <button class="secondary" onclick="loadArchive()">تحديث الأرشيف</button>
+      </div>
+      <div id="genStatus" class="status"></div>
+      <div id="archiveList" class="file-list"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentMode = 'gemini';
+    let fetchedArticles = [];
+    let fetchedVideos = [];
+
+    function showStatus(id, msg, isErr=false) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = 'status' + (isErr ? ' error' : '');
+      el.style.display = 'block';
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('cfg-gemini').classList.toggle('hidden', mode !== 'gemini');
+      document.getElementById('cfg-ollama').classList.toggle('hidden', mode !== 'ollama');
+      document.getElementById('manualPromptsBox').classList.toggle('hidden', mode !== 'manual');
+    }
+
+    async function checkHealth() {
+      try {
+        const r = await fetch('/api/health');
+        const d = await r.json();
+        document.getElementById('healthBadge').textContent =
+          `متصل • ${d.channels_count} قنوات • ${d.press_feeds_count} مصادر صحفية`;
+      } catch {
+        document.getElementById('healthBadge').textContent = 'غير متصل بالخادم';
+      }
+    }
+
+    async function runFetch() {
+      showStatus('fetchStatus', 'جاري استقطاب المقالات الجديدة وفحص القنوات السبع على يوتيوب...');
+      const urls = document.getElementById('customUrls').value.split('\n').map(s => s.trim()).filter(Boolean);
+      try {
+        const r = await fetch('/api/fetch', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            hours: parseInt(document.getElementById('fetchHours').value, 10),
+            filter_justice: true,
+            custom_urls: urls
+          })
+        });
+        const d = await r.json();
+        fetchedArticles = d.articles || [];
+        fetchedVideos = d.videos || [];
+        showStatus('fetchStatus', `تم الاستقطاب بنجاح: ${d.articles_count} مقالاً صحفياً و${d.videos_count} حلقة يوتيوب نشطة.`);
+      } catch (e) {
+        showStatus('fetchStatus', 'تعذر الاستقطاب: ' + e.message, true);
+      }
+    }
+
+    async function loadDemo() {
+      try {
+        const r = await fetch('/api/demo');
+        const d = await r.json();
+        document.getElementById('dateBadge').value = d.date_badge;
+        document.getElementById('dateSlug').value = d.date_slug;
+        document.getElementById('jsonDoc1').value = JSON.stringify(d.doc1_sections, null, 2);
+        document.getElementById('jsonDoc2').value = JSON.stringify(d.doc2_videos, null, 2);
+        showStatus('fetchStatus', 'تم تحميل البيانات التجريبية الجاهزة. يمكنك الآن الضغط مباشرة على زر توليد ملفي PDF وWord في القسم 4.');
+      } catch (e) {
+        showStatus('fetchStatus', 'خطأ في تحميل البيانات التجريبية: ' + e.message, true);
+      }
+    }
+
+    async function runAnalyze() {
+      showStatus('analyzeStatus', 'جاري تشغيل محرك التحليل الهجين...');
+      try {
+        const r = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            mode: currentMode,
+            date_badge: document.getElementById('dateBadge').value,
+            articles: fetchedArticles,
+            videos: fetchedVideos,
+            api_key: document.getElementById('geminiKey').value,
+            gemini_model: document.getElementById('geminiModel').value,
+            ollama_url: document.getElementById('ollamaUrl').value,
+            ollama_model: document.getElementById('ollamaModel').value,
+          })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'فشل التحليل');
+        if (d.mode === 'manual') {
+          document.getElementById('manualPromptsBox').classList.remove('hidden');
+          document.getElementById('promptDoc1').value = d.doc1_prompt_ready || '';
+          document.getElementById('promptDoc2').value = d.doc2_prompt_ready || '';
+          showStatus('analyzeStatus', 'تم تجهيز البرومبتات المعبأة بالمعطيات. انسخها لأي ذكاء اصطناعي ثم الصق نتيجة JSON في الخانتين أدناه.');
+        } else {
+          document.getElementById('jsonDoc1').value = JSON.stringify(d.doc1_sections || [], null, 2);
+          document.getElementById('jsonDoc2').value = JSON.stringify(d.doc2_videos || [], null, 2);
+          showStatus('analyzeStatus', 'اكتمل التحليل بنجاح! يمكنك مراجعة أو تعديل JSON ثم توليد الملفات.');
+        }
+      } catch (e) {
+        showStatus('analyzeStatus', 'خطأ أثناء التحليل: ' + e.message, true);
+      }
+    }
+
+    async function runGenerate() {
+      showStatus('genStatus', 'جاري توليد ملفات PDF وWord بالتصميم المؤسساتي المرجعي...');
+      try {
+        const doc1 = JSON.parse(document.getElementById('jsonDoc1').value || '[]');
+        const doc2 = JSON.parse(document.getElementById('jsonDoc2').value || '[]');
+        const r = await fetch('/api/generate', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            date_badge: document.getElementById('dateBadge').value,
+            date_slug: document.getElementById('dateSlug').value,
+            doc1_sections: doc1,
+            doc2_videos: doc2
+          })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'فشل التوليد');
+        showStatus('genStatus', 'تم توليد الوثائق بنجاح! يمكنك تحميلها من الأرشيف أدناه.');
+        loadArchive();
+      } catch (e) {
+        showStatus('genStatus', 'خطأ في التوليد: ' + e.message, true);
+      }
+    }
+
+    async function loadArchive() {
+      try {
+        const r = await fetch('/api/archive');
+        const d = await r.json();
+        const box = document.getElementById('archiveList');
+        if (!d.files || !d.files.length) {
+          box.innerHTML = '<div style="color:#4A5568;">لا توجد ملفات مولدة بعد.</div>';
+          return;
+        }
+        box.innerHTML = d.files.map(f => `
+          <div class="file-item">
+            <div>
+              <strong style="font-size:13px;display:block;direction:ltr;text-align:right;">${f.filename}</strong>
+              <span style="font-size:12px;color:#4A5568;">${f.size_kb} KB</span>
+            </div>
+            <a href="${f.download_url}" download>تحميل</a>
+          </div>
+        `).join('');
+      } catch {}
+    }
+
+    checkHealth();
+    loadArchive();
+  </script>
+</body>
+</html>
