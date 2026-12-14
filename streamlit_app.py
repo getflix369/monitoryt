@@ -126,7 +126,7 @@ with st.sidebar:
     date_slug = st.text_input("رمز الملف (Date Slug):", value=datetime.date.today().isoformat())
 
     api_key = ""
-    gemini_model = "gemini-2.5-flash"
+    gemini_model = "gemini-3.8-flash"
     ollama_url = "http://localhost:11434"
     ollama_model = "qwen2.5:14b"
 
@@ -138,7 +138,14 @@ with st.sidebar:
             type="password",
             help="يمكنك حفظه في Streamlit Secrets باسم GEMINI_API_KEY.",
         )
-        gemini_model = st.selectbox("نموذج Gemini:", ["gemini-2.5-flash", "gemini-2.5-pro"])
+        gemini_choice = st.selectbox(
+            "نموذج Gemini:",
+            ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "إدخال اسم نموذج يدوياً..."],
+        )
+        if gemini_choice == "إدخال اسم نموذج يدوياً...":
+            gemini_model = st.text_input("اسم النموذج:", value="gemini-3.8-flash")
+        else:
+            gemini_model = gemini_choice
     elif mode == "ollama":
         ollama_url = st.text_input("رابط خادم Ollama:", value="http://localhost:11434")
         ollama_model = st.text_input("اسم النموذج المحلي:", value="qwen2.5:14b")

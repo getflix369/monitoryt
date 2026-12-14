@@ -10,6 +10,7 @@ import os
 import json
 import re
 import urllib.request
+import urllib.error
 from prompts import MASTER_PROMPT_DOC1, MASTER_PROMPT_DOC2
 
 
@@ -82,7 +83,7 @@ def build_user_payload_doc2(date_badge: str, videos: list) -> str:
     )
 
 
-def call_gemini_api(system_prompt: str, user_content: str, api_key: str, model: str = "gemini-2.5-flash") -> dict:
+def call_gemini_api(system_prompt: str, user_content: str, api_key: str, model: str = "gemini-3.8-flash") -> dict:
     """استدعاء مباشر لـ Gemini REST API مع فرض مخرجات JSON مهيكلة."""
     key = (api_key or os.environ.get("GEMINI_API_KEY", "")).strip()
     if not key:
@@ -106,8 +107,12 @@ def call_gemini_api(system_prompt: str, user_content: str, api_key: str, model: 
         headers={"Content-Type": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=180) as resp:
-        res_json = json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            res_json = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as err:
+        err_body = err.read().decode("utf-8", errors="replace")
+        raise RuntimeError(f"Gemini API HTTP {err.code} ({model}): {err_body}") from err
 
     candidates = res_json.get("candidates", [])
     if not candidates:
@@ -156,7 +161,7 @@ def run_hybrid_analysis(
     articles: list,
     videos: list,
     api_key: str = "",
-    gemini_model: str = "gemini-2.5-flash",
+    gemini_model: str = "gemini-3.8-flash",
     ollama_url: str = "http://localhost:11434",
     ollama_model: str = "qwen2.5:14b",
 ) -> dict:
